@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { --kemenag: #007a33; }
+    .bg-kemenag { background-color: var(--kemenag); }
+    .text-kemenag { color: var(--kemenag); }
+    .border-kemenag { border-color: var(--kemenag); }
+    /* Animasi sederhana untuk loading */
+    .loader { border-top-color: #ffffff; animation: spinner 0.6s linear infinite; }
+    @keyframes spinner { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="bg-gray-100 p-4">
+
+  <div id="loginPage" class="fixed inset-0 bg-green-900 flex items-center justify-center p-4 z-50">
+    <div class="bg-white p-8 rounded-2xl w-full max-w-sm shadow-2xl">
+      <img src="https://masalistiqomah.sch.id/wp-content/uploads/2026/05/logo-e1492233052256.png" class="w-20 mx-auto mb-4" alt="Logo">
+      <h2 class="text-2xl font-bold text-kemenag mb-6 text-center">LOGIN ADMIN</h2>
+      <input type="text" id="user" class="w-full p-3 border mb-3 rounded-lg" placeholder="Username">
+      <input type="password" id="pass" class="w-full p-3 border mb-6 rounded-lg" placeholder="Password">
+      
+      <button id="btnMasuk" onclick="login()" class="w-full bg-kemenag text-white py-3 rounded-lg font-bold flex items-center justify-center">
+        <span id="btnText">MASUK</span>
+        <div id="btnLoading" class="hidden loader w-5 h-5 border-2 border-white rounded-full ml-2"></div>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    function login() {
+      const btnText = document.getElementById('btnText');
+      const btnLoading = document.getElementById('btnLoading');
+      const btnMasuk = document.getElementById('btnMasuk');
+
+      // Tampilkan indikator loading
+      btnLoading.classList.remove('hidden');
+      btnText.innerText = "PROSES...";
+      btnMasuk.disabled = true;
+      btnMasuk.classList.add('opacity-70');
+
+      google.script.run.withSuccessHandler(res => {
+        // Sembunyikan indikator loading
+        btnLoading.classList.add('hidden');
+        btnText.innerText = "MASUK";
+        btnMasuk.disabled = false;
+        btnMasuk.classList.remove('opacity-70');
+
+        if(res.status === "success") {
+          sessionStorage.setItem("login", "true");
+          document.getElementById('loginPage').classList.add('hidden');
+          document.getElementById('mainApp').classList.remove('hidden');
+          updateStats();
+        } else { 
+          alert("Login Gagal! Cek kembali username/password."); 
+        }
+      }).checkLogin(document.getElementById('user').value, document.getElementById('pass').value);
+    }
+    
+    // ... (Fungsi lainnya tetap sama) ...
+  </script>
+  <div id="loginPage" class="fixed inset-0 bg-green-900 flex items-center justify-center p-4 z-50">
+  <div class="bg-white p-8 rounded-2xl w-full max-w-sm shadow-2xl text-center">
+    
+    <img src="https://masalistiqomah.sch.id/wp-content/uploads/2026/05/logo-e1492233052256.png" 
+         class="w-20 mx-auto mb-4" 
+         alt="Logo Sekolah">
+    
+    <h2 class="text-2xl font-bold text-kemenag mb-6">LOGIN ADMIN</h2>
+    <input type="text" id="user" class="w-full p-3 border mb-3 rounded-lg" placeholder="Username">
+    <input type="password" id="pass" class="w-full p-3 border mb-6 rounded-lg" placeholder="Password">
+    <button id="btnMasuk" onclick="login()" class="w-full bg-kemenag text-white py-3 rounded-lg font-bold flex items-center justify-center">
+      <span id="btnText">SILAKAN MASUK</span>
+      <div id="btnLoading" class="hidden loader w-5 h-5 border-2 border-white rounded-full ml-2"></div>
+    </button>
+  </div>
+</div>
+  </div>
+</div>
+</body>
+</html>

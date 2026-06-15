@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { --kemenag: #007a33; }
+    .bg-kemenag { background-color: var(--kemenag); }
+    .text-kemenag { color: var(--kemenag); }
+    .border-kemenag { border-color: var(--kemenag); }
+  </style>
+</head>
+<body class="bg-gray-100 p-4">
+
+  <div id="loginPage" class="fixed inset-0 bg-green-900 flex items-center justify-center p-4 z-50">
+    <div class="bg-white p-8 rounded-2xl w-full max-w-sm shadow-2xl">
+      <h2 class="text-2xl font-bold text-kemenag mb-6 text-center">LOGIN ADMIN</h2>
+      <input type="text" id="user" class="w-full p-3 border mb-3 rounded-lg" placeholder="Username">
+      <input type="password" id="pass" class="w-full p-3 border mb-6 rounded-lg" placeholder="Password">
+      <button onclick="login()" class="w-full bg-kemenag text-white py-3 rounded-lg font-bold">MASUK</button>
+    </div>
+  </div>
+
+  <div id="mainApp" class="hidden max-w-3xl mx-auto space-y-6">
+    <div class="text-center">
+      <img src="https://masalistiqomah.sch.id/wp-content/uploads/2026/05/logo-e1492233052256.png" class="w-20 mx-auto">
+      <h1 class="text-xl font-bold text-kemenag mt-2">APLIKASI SURAT</h1>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <div class="bg-white p-4 rounded-xl shadow border-l-4 border-kemenag">
+        <p class="text-xs text-gray-500">SURAT MASUK</p>
+        <h3 id="statM" class="text-2xl font-bold">0</h3>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow border-l-4 border-yellow-500">
+        <p class="text-xs text-gray-500">SURAT KELUAR</p>
+        <h3 id="statK" class="text-2xl font-bold">0</h3>
+      </div>
+    </div>
+
+    <div class="flex gap-2">
+      <button onclick="window.print()" class="flex-1 bg-gray-600 text-white py-2 rounded-lg text-sm">Print</button>
+      <button onclick="window.open('https://docs.google.com/spreadsheets/d/1036y1DxDkQS54UJma8uRZ6D9jK4W8X2AHpDaKNdTcEU/export?format=xlsx')" class="flex-1 bg-green-700 text-white py-2 rounded-lg text-sm">Excel</button>
+      <button onclick="logout()" class="flex-1 bg-red-600 text-white py-2 rounded-lg text-sm">Keluar</button>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow">
+      <h2 class="font-bold mb-4">Input Data</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <input type="text" id="nomor" placeholder="Nomor Surat" class="p-2 border rounded">
+        <input type="date" id="tgl" class="p-2 border rounded">
+        <input type="text" id="tujuan" placeholder="Pengirim/Tujuan" class="p-2 border rounded">
+        <input type="text" id="perihal" placeholder="Perihal" class="p-2 border rounded">
+        <button onclick="kirim('SURAT_MASUK')" class="bg-kemenag text-white py-2 rounded">Simpan Masuk</button>
+        <button onclick="kirim('SURAT_KELUAR')" class="bg-yellow-600 text-white py-2 rounded">Simpan Keluar</button>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead><tr class="border-b"><th>Nomor</th><th>Tujuan</th><th>Perihal</th></tr></thead>
+        <tbody id="tabelBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // FUNGSI LOGIN
+    function login() {
+      google.script.run.withSuccessHandler(res => {
+        if(res.status === "success") {
+          sessionStorage.setItem("login", "true");
+          document.getElementById('loginPage').classList.add('hidden');
+          document.getElementById('mainApp').classList.remove('hidden');
+          updateStats();
+        } else { alert("Login Gagal!"); }
+      }).checkLogin(document.getElementById('user').value, document.getElementById('pass').value);
+    }
+
+    // FUNGSI LOGOUT
+    function logout() {
+      sessionStorage.removeItem("login");
+      window.location.reload();
+    }
+    function logout() {
+  // 1. Hapus sesi
+  sessionStorage.removeItem("login");
+  
+  // 2. Sembunyikan aplikasi
+  document.getElementById('mainApp').classList.add('hidden');
+  
+  // 3. Tampilkan kembali form login
+  document.getElementById('loginPage').classList.remove('hidden');
+  
+  // 4. Bersihkan input jika perlu (opsional)
+  document.getElementById('user').value = "";
+  document.getElementById('pass').value = "";
+}
+
+    // FUNGSI STATISTIK
+    function updateStats() {
+      google.script.run.withSuccessHandler(s => {
+        document.getElementById('statM').innerText = s.masuk;
+        document.getElementById('statK').innerText = s.keluar;
+      }).getStats();
+    }
+
+    // FUNGSI KIRIM DATA
+    function kirim(sheet) {
+      const d = { 
+        nomor: document.getElementById('nomor').value, 
+        tgl: document.getElementById('tgl').value, 
+        tujuan: document.getElementById('tujuan').value, 
+        perihal: document.getElementById('perihal').value 
+      };
+      google.script.run.withSuccessHandler(() => { 
+        alert('Tersimpan'); 
+        updateStats(); 
+      }).tambahData(sheet, d);
+    }
+
+    // CEK SESI SAAT HALAMAN DILOAD
+    window.onload = () => {
+      if(sessionStorage.getItem("login")) {
+        document.getElementById('loginPage').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        updateStats();
+      }
+    };
+  </script>
+</body>
+</html
